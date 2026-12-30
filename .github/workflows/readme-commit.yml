@@ -1,0 +1,64 @@
+name: README günlük commit
+
+# Her gün Türkiye saatiyle 12:00'de README.md'nin sonuna 1 boş satır ekler,
+# 10 dakika sonra o satırı siler. İkisi ayrı commit olur, README aynı kalır.
+on:
+  schedule:
+    # 08:13 UTC = 11:13 TSİ. GitHub geç başlatabildiği için erken başlar, 12:00'yi bekler.
+    - cron: '13 8 * * *'
+  workflow_dispatch:   # Actions sekmesinden elle deneme (12:00'yi beklemez)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-commit
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v5
+
+      - name: Saat 12.00'yi bekle
+        if: github.event_name == 'schedule'
+        run: |
+          kalan=$(( $(TZ=Europe/Istanbul date -d '12:00' +%s) - $(date +%s) ))
+          echo "12:00'ye kalan: $kalan sn"
+          if [ "$kalan" -gt 0 ]; then sleep "$kalan"; fi
+
+      - name: README'ye 2 commit at
+        env:
+          ARA: ${{ github.event_name == 'schedule' && '600' || '30' }}
+        run: |
+          git config user.name "Musa"
+          git config user.email "107117768+muba14@users.noreply.github.com"
+
+          commit_at() {
+            for i in 1 2 3; do
+              git fetch -q origin "$GITHUB_REF_NAME"
+              git reset -q --hard FETCH_HEAD
+              # Sonda boş satır varsa siler, yoksa ekler.
+              python3 - <<'PY'
+          m = open("README.md", "rb").read()
+          if m.endswith(b"\n\n"):
+              m = m[:-1]
+          else:
+              m += b"\n" if m.endswith(b"\n") else b"\n\n"
+          open("README.md", "wb").write(m)
+          PY
+              git commit -q -m "Update README.md" -- README.md
+              if git push -q origin "HEAD:$GITHUB_REF_NAME"; then
+                git show --stat --oneline HEAD
+                return 0
+              fi
+              sleep 5
+            done
+            return 1
+          }
+
+          commit_at
+          sleep "$ARA"
+          commit_at
