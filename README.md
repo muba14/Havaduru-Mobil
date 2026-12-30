@@ -124,3 +124,4 @@ Notlar:
 - Polen seviyeleri ABD Ulusal Alerji Bürosu (NAB) eşiklerine göre hesaplanır.
 - Ay evresi cihazda hesaplanır.
 - İnternet yoksa uygulama üstte belirterek örnek veri gösterir. Bu durumda bildirim gönderilmez.
+ 
