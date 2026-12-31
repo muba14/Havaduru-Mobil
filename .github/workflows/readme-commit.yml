@@ -9,7 +9,7 @@ on:
     #   iki günde 1  ->  '13 8 */2 * *'
     #   üç günde 1   ->  '13 8 */3 * *'
     # 08:13 UTC = 11:13 TSİ. GitHub geç başlatabildiği için erken başlar, 12:00'yi bekler.
-    - cron: '13 8 * * *'
+    - cron: '17 8 * * *'
   workflow_dispatch:   # Actions sekmesinden elle deneme (12:00'yi beklemez)
 
 permissions:
