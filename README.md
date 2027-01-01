@@ -125,4 +125,3 @@ Notlar:
 - Ay evresi cihazda hesaplanır.
 - İnternet yoksa uygulama üstte belirterek örnek veri gösterir. Bu durumda bildirim gönderilmez.
 
-
